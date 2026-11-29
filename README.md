@@ -51,9 +51,9 @@ Use `Beta9Sandbox.connect(id)` to resume an existing sandbox. The caller control
 
 ## Large output
 
-To avoid gRPC response-size limits, this backend redirects combined stdout and stderr to a temporary file inside the sandbox, then reads it in 1 MiB chunks. It checks every chunk length, reassembles the bytes, decodes UTF-8, and removes the temporary file. `downloadFiles` uses the same bounded reader. `ExecuteResponse.truncated` stays `false` when all chunks arrive.
+With a gateway and worker that support `SandboxExecStream`, `execute` streams combined stdout and stderr in bounded messages and returns the complete UTF-8 output and exit code. The sandbox process manager and the adapter still retain output in memory. If the streaming endpoint is unavailable, the adapter redirects output to a temporary file inside the sandbox and removes the file after reading it. An interrupted command stream reports an error, since rerunning the command can repeat its side effects.
 
-The temporary file needs enough free space for the command output. `execute` returns text; use `downloadFiles` for byte-exact binary content.
+`downloadFiles` uses the Beta9 file range API to read and verify byte-exact chunks. Older gateways that reject large whole-file responses can still use shell-based chunk reads.
 
 ## Verify against self-hosted Beta9
 
