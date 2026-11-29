@@ -1,6 +1,6 @@
 {
   "name": "deepagents-beta9-backend",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Beta9 sandbox backend for Deep Agents JavaScript",
   "type": "module",
   "license": "MIT",
